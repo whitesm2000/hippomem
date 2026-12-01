@@ -1,5 +1,6 @@
 # HippoMem
 
+[![PyPI version](https://img.shields.io/pypi/v/hippokalman.svg)](https://pypi.org/project/hippokalman/)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24705838.svg)](https://doi.org/10.5281/zenodo.24705838)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
@@ -28,10 +29,12 @@ Standard vector RAG stores are append-only: when facts change over time, stale r
 ## Installation
 
 ```bash
-pip install -e .                 # core numpy + SQLite + MCP server
-pip install -e ".[embeddings]"   # + local sentence-transformers (BAAI/bge-small-en-v1.5)
-pip install -e ".[all]"          # + rank-bm25 + PyTorch native layer
+pip install hippokalman                 # core numpy + SQLite + MCP server
+pip install "hippokalman[embeddings]"   # + local sentence-transformers (BAAI/bge-small-en-v1.5)
+pip install "hippokalman[all]"          # + rank-bm25 + PyTorch native layer
 ```
+
+*(Both `import hippokalman` and `import hippomem`, as well as `hippokalman-mcp` and `hippomem-mcp`, are supported.)*
 
 ---
 
