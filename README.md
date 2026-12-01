@@ -1,5 +1,8 @@
 # HippoMem
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24705838.svg)](https://doi.org/10.5281/zenodo.24705838)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+
 **Zero-LLM-write hippocampal reconsolidation memory for LLMs, AI agents, and native PyTorch Transformers.**
 
 Standard vector RAG stores are append-only: when facts change over time, stale records accumulate and rival current truths. LLM-write memory pipelines (Mem0/Zep style) run an LLM call on every turn—adding latency, token cost, privacy exposure, and extraction errors.
@@ -104,6 +107,7 @@ y = layer(x)  # strictly causal (max_diff = 0.00e+00), non-expansive ST unit-sph
   author = {Ju-un (Julian) Park},
   title  = {Hippocampal Reconsolidation Memory: Defeating Proactive Interference Under Paraphrase Drift in External and Native Neural Language Models},
   year   = {2026},
+  doi    = {10.5281/zenodo.24705838},
   url    = {https://github.com/whitesm2000/hippomem}
 }
 ```
