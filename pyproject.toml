@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hippomem"
+version = "0.1.0"
+description = "Zero-LLM-write hippocampal reconsolidation memory for LLMs, AI agents, and native PyTorch Transformers."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+authors = [
+  {name = "Ju-un (Julian) Park"}
+]
+keywords = ["llm", "memory", "rag", "mcp", "hippocampus", "proactive-interference", "pytorch"]
+dependencies = [
+  "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+embeddings = ["sentence-transformers>=3.0.0"]
+bm25 = ["rank-bm25>=0.2.2"]
+torch = ["torch>=2.2.0"]
+all = [
+  "sentence-transformers>=3.0.0",
+  "rank-bm25>=0.2.2",
+  "torch>=2.2.0",
+]
+
+[project.scripts]
+hippomem-mcp = "hippomem.mcp_server:main"
+
+[project.urls]
+Homepage = "https://github.com/whitesm2000/hippomem"
+Repository = "https://github.com/whitesm2000/hippomem"
+Issues = "https://github.com/whitesm2000/hippomem/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]

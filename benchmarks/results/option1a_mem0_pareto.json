@@ -1,0 +1,149 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "elapsed_s": 488.9,
+  "est_h100_usd": 0.54,
+  "pi_llm": {
+    "HippoMem-Kalman": {
+      "Standard-PI-LLM": {
+        "2": {
+          "acc": 100.0,
+          "ghost": 0.0,
+          "n": 30
+        },
+        "5": {
+          "acc": 93.33,
+          "ghost": 3.33,
+          "n": 30
+        },
+        "10": {
+          "acc": 93.33,
+          "ghost": 6.67,
+          "n": 30
+        },
+        "20": {
+          "acc": 93.33,
+          "ghost": 3.33,
+          "n": 30
+        },
+        "40": {
+          "acc": 93.33,
+          "ghost": 3.33,
+          "n": 30
+        }
+      },
+      "Paraphrased-PI-LLM": {
+        "2": {
+          "acc": 87.5,
+          "ghost": 12.5,
+          "n": 8
+        },
+        "5": {
+          "acc": 87.5,
+          "ghost": 0.0,
+          "n": 8
+        },
+        "10": {
+          "acc": 100.0,
+          "ghost": 0.0,
+          "n": 8
+        },
+        "20": {
+          "acc": 75.0,
+          "ghost": 0.0,
+          "n": 8
+        },
+        "40": {
+          "acc": 75.0,
+          "ghost": 0.0,
+          "n": 8
+        }
+      }
+    },
+    "Mem0-Style-LLM": {
+      "Standard-PI-LLM": {
+        "2": {
+          "acc": 96.67,
+          "ghost": 0.0,
+          "n": 30
+        },
+        "5": {
+          "acc": 80.0,
+          "ghost": 16.67,
+          "n": 30
+        },
+        "10": {
+          "acc": 56.67,
+          "ghost": 43.33,
+          "n": 30
+        },
+        "20": {
+          "acc": 20.0,
+          "ghost": 76.67,
+          "n": 30
+        },
+        "40": {
+          "acc": 3.33,
+          "ghost": 96.67,
+          "n": 30
+        }
+      },
+      "Paraphrased-PI-LLM": {
+        "2": {
+          "acc": 75.0,
+          "ghost": 25.0,
+          "n": 8
+        },
+        "5": {
+          "acc": 62.5,
+          "ghost": 25.0,
+          "n": 8
+        },
+        "10": {
+          "acc": 62.5,
+          "ghost": 37.5,
+          "n": 8
+        },
+        "20": {
+          "acc": 37.5,
+          "ghost": 62.5,
+          "n": 8
+        },
+        "40": {
+          "acc": 0.0,
+          "ghost": 100.0,
+          "n": 8
+        }
+      }
+    },
+    "efficiency": {
+      "hippomem_ms_per_ep": 0.017,
+      "hippomem_llm_write_calls": 0,
+      "mem0_ms_per_ep_batched_h100": 19.63,
+      "mem0_llm_write_calls": 2901,
+      "mem0_write_prompt_tokens": 462955,
+      "mem0_write_gen_tokens": 38092,
+      "total_episodes": 2926
+    }
+  },
+  "longmemeval_ku_78": {
+    "HippoMem-Hybrid": {
+      "ku_non_abs_72": 70.83,
+      "ku_all_78": 67.95
+    },
+    "Mem0-Style-Hybrid": {
+      "ku_non_abs_72": 29.17,
+      "ku_all_78": 30.77
+    },
+    "efficiency": {
+      "hippomem_ms_per_ep": 0.0635,
+      "hippomem_llm_write_calls": 0,
+      "hippomem_llm_write_usd_per_1k_eps": 0.0,
+      "mem0_ms_per_ep_batched_h100": 12.59,
+      "mem0_llm_write_calls": 19185,
+      "mem0_write_prompt_tokens": 7861255,
+      "mem0_write_gen_tokens": 229095,
+      "mem0_llm_write_usd_per_1k_eps_4omini": 0.0686,
+      "total_episodes": 19185
+    }
+  }
+}

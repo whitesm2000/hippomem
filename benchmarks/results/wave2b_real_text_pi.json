@@ -1,0 +1,844 @@
+{
+  "embedding_stats": {
+    "within_384_mean": 0.476,
+    "between_384_mean": 0.098,
+    "heldout_within_48_mean": 0.558,
+    "heldout_between_48_mean": 0.125
+  },
+  "RealText-Paraphrased-PI": {
+    "RAG-Cosine-384d (Unbounded)": {
+      "state_floats": "unbounded",
+      "id_acc_mean": 30.16,
+      "id_acc_std": 0.0,
+      "id_ghost_mean": 67.42,
+      "ood_acc_mean": 14.61,
+      "ood_acc_std": 0.0,
+      "ood_ghost_mean": 84.18
+    },
+    "RAG-Recency-384d (Unbounded)": {
+      "state_floats": "unbounded",
+      "id_acc_mean": 41.99,
+      "id_acc_std": 0.0,
+      "id_ghost_mean": 54.77,
+      "ood_acc_mean": 30.86,
+      "ood_acc_std": 0.0,
+      "ood_ghost_mean": 67.77
+    },
+    "Transformer-Win": {
+      "params": 10548,
+      "state_floats": 3648,
+      "id_acc_mean": 49.39,
+      "id_acc_std": 0.08,
+      "ood_acc_mean": 46.04,
+      "ood_acc_std": 0.16,
+      "runs": [
+        {
+          "seed": 0,
+          "params": 10548,
+          "state_floats": 3648,
+          "time_s": 2.37,
+          "id": {
+            "acc": 49.38,
+            "stale_ghost_pct": 16.05
+          },
+          "ood": {
+            "acc": 45.86,
+            "stale_ghost_pct": 22.7
+          }
+        },
+        {
+          "seed": 1,
+          "params": 10548,
+          "state_floats": 3648,
+          "time_s": 2.4,
+          "id": {
+            "acc": 49.3,
+            "stale_ghost_pct": 15.9
+          },
+          "ood": {
+            "acc": 46.02,
+            "stale_ghost_pct": 22.07
+          }
+        },
+        {
+          "seed": 2,
+          "params": 10548,
+          "state_floats": 3648,
+          "time_s": 2.43,
+          "id": {
+            "acc": 49.49,
+            "stale_ghost_pct": 15.31
+          },
+          "ood": {
+            "acc": 46.25,
+            "stale_ghost_pct": 22.34
+          }
+        }
+      ],
+      "id_ghost_mean": 15.75,
+      "ood_ghost_mean": 22.37
+    },
+    "Gated-DeltaNet-Big": {
+      "params": 42567,
+      "state_floats": 4096,
+      "id_acc_mean": 46.56,
+      "id_acc_std": 0.59,
+      "ood_acc_mean": 41.44,
+      "ood_acc_std": 0.42,
+      "runs": [
+        {
+          "seed": 0,
+          "params": 42567,
+          "state_floats": 4096,
+          "time_s": 25.33,
+          "id": {
+            "acc": 46.45,
+            "stale_ghost_pct": 16.68
+          },
+          "ood": {
+            "acc": 41.52,
+            "stale_ghost_pct": 25.86
+          }
+        },
+        {
+          "seed": 1,
+          "params": 42567,
+          "state_floats": 4096,
+          "time_s": 26.69,
+          "id": {
+            "acc": 47.34,
+            "stale_ghost_pct": 16.6
+          },
+          "ood": {
+            "acc": 41.91,
+            "stale_ghost_pct": 24.84
+          }
+        },
+        {
+          "seed": 2,
+          "params": 42567,
+          "state_floats": 4096,
+          "time_s": 26.11,
+          "id": {
+            "acc": 45.9,
+            "stale_ghost_pct": 16.29
+          },
+          "ood": {
+            "acc": 40.9,
+            "stale_ghost_pct": 25.47
+          }
+        }
+      ],
+      "id_ghost_mean": 16.52,
+      "ood_ghost_mean": 25.39
+    },
+    "TwoTimescale-DeltaNet": {
+      "params": 29481,
+      "state_floats": 4096,
+      "id_acc_mean": 47.8,
+      "id_acc_std": 0.36,
+      "ood_acc_mean": 42.45,
+      "ood_acc_std": 0.19,
+      "runs": [
+        {
+          "seed": 0,
+          "params": 29481,
+          "state_floats": 4096,
+          "time_s": 39.74,
+          "id": {
+            "acc": 48.12,
+            "stale_ghost_pct": 15.47
+          },
+          "ood": {
+            "acc": 42.54,
+            "stale_ghost_pct": 25.78
+          }
+        },
+        {
+          "seed": 1,
+          "params": 29481,
+          "state_floats": 4096,
+          "time_s": 40.42,
+          "id": {
+            "acc": 47.3,
+            "stale_ghost_pct": 15.86
+          },
+          "ood": {
+            "acc": 42.62,
+            "stale_ghost_pct": 25.23
+          }
+        },
+        {
+          "seed": 2,
+          "params": 29481,
+          "state_floats": 4096,
+          "time_s": 40.38,
+          "id": {
+            "acc": 47.97,
+            "stale_ghost_pct": 15.31
+          },
+          "ood": {
+            "acc": 42.19,
+            "stale_ghost_pct": 25.35
+          }
+        }
+      ],
+      "id_ghost_mean": 15.55,
+      "ood_ghost_mean": 25.45
+    },
+    "Sparse-Delta-Memory-Big": {
+      "params": 26167,
+      "state_floats": 4096,
+      "id_acc_mean": 32.89,
+      "id_acc_std": 1.76,
+      "ood_acc_mean": 30.81,
+      "ood_acc_std": 2.14,
+      "runs": [
+        {
+          "seed": 0,
+          "params": 26167,
+          "state_floats": 4096,
+          "time_s": 22.43,
+          "id": {
+            "acc": 33.05,
+            "stale_ghost_pct": 21.8
+          },
+          "ood": {
+            "acc": 30.62,
+            "stale_ghost_pct": 30.86
+          }
+        },
+        {
+          "seed": 1,
+          "params": 26167,
+          "state_floats": 4096,
+          "time_s": 21.33,
+          "id": {
+            "acc": 34.96,
+            "stale_ghost_pct": 21.13
+          },
+          "ood": {
+            "acc": 33.52,
+            "stale_ghost_pct": 29.65
+          }
+        },
+        {
+          "seed": 2,
+          "params": 26167,
+          "state_floats": 4096,
+          "time_s": 21.67,
+          "id": {
+            "acc": 30.66,
+            "stale_ghost_pct": 22.46
+          },
+          "ood": {
+            "acc": 28.28,
+            "stale_ghost_pct": 31.09
+          }
+        }
+      ],
+      "id_ghost_mean": 21.8,
+      "ood_ghost_mean": 30.53
+    },
+    "Titans-Surprise-Big": {
+      "params": 26697,
+      "state_floats": 4096,
+      "id_acc_mean": 48.63,
+      "id_acc_std": 0.43,
+      "ood_acc_mean": 42.62,
+      "ood_acc_std": 0.28,
+      "runs": [
+        {
+          "seed": 0,
+          "params": 26697,
+          "state_floats": 4096,
+          "time_s": 26.52,
+          "id": {
+            "acc": 48.2,
+            "stale_ghost_pct": 16.64
+          },
+          "ood": {
+            "acc": 43.01,
+            "stale_ghost_pct": 26.02
+          }
+        },
+        {
+          "seed": 1,
+          "params": 26697,
+          "state_floats": 4096,
+          "time_s": 26.09,
+          "id": {
+            "acc": 48.48,
+            "stale_ghost_pct": 16.52
+          },
+          "ood": {
+            "acc": 42.38,
+            "stale_ghost_pct": 24.88
+          }
+        },
+        {
+          "seed": 2,
+          "params": 26697,
+          "state_floats": 4096,
+          "time_s": 26.62,
+          "id": {
+            "acc": 49.22,
+            "stale_ghost_pct": 15.86
+          },
+          "ood": {
+            "acc": 42.46,
+            "stale_ghost_pct": 25.59
+          }
+        }
+      ],
+      "id_ghost_mean": 16.34,
+      "ood_ghost_mean": 25.5
+    },
+    "Slot-NoRecon": {
+      "params": 10814,
+      "state_floats": 2112,
+      "id_acc_mean": 50.65,
+      "id_acc_std": 0.72,
+      "ood_acc_mean": 48.51,
+      "ood_acc_std": 0.69,
+      "runs": [
+        {
+          "seed": 0,
+          "params": 10814,
+          "state_floats": 2112,
+          "time_s": 33.53,
+          "id": {
+            "acc": 50.35,
+            "stale_ghost_pct": 18.44
+          },
+          "ood": {
+            "acc": 48.4,
+            "stale_ghost_pct": 27.66
+          }
+        },
+        {
+          "seed": 1,
+          "params": 10814,
+          "state_floats": 2112,
+          "time_s": 32.48,
+          "id": {
+            "acc": 51.64,
+            "stale_ghost_pct": 18.12
+          },
+          "ood": {
+            "acc": 49.41,
+            "stale_ghost_pct": 26.88
+          }
+        },
+        {
+          "seed": 2,
+          "params": 10814,
+          "state_floats": 2112,
+          "time_s": 32.23,
+          "id": {
+            "acc": 49.96,
+            "stale_ghost_pct": 19.06
+          },
+          "ood": {
+            "acc": 47.73,
+            "stale_ghost_pct": 27.97
+          }
+        }
+      ],
+      "id_ghost_mean": 18.54,
+      "ood_ghost_mean": 27.5
+    },
+    "Hippo-Recon-Kalman": {
+      "params": 10814,
+      "state_floats": 2112,
+      "id_acc_mean": 64.04,
+      "id_acc_std": 2.87,
+      "ood_acc_mean": 63.64,
+      "ood_acc_std": 2.98,
+      "runs": [
+        {
+          "seed": 0,
+          "params": 10814,
+          "state_floats": 2112,
+          "time_s": 43.17,
+          "id": {
+            "acc": 67.62,
+            "stale_ghost_pct": 9.88
+          },
+          "ood": {
+            "acc": 67.5,
+            "stale_ghost_pct": 16.05
+          }
+        },
+        {
+          "seed": 1,
+          "params": 10814,
+          "state_floats": 2112,
+          "time_s": 44.15,
+          "id": {
+            "acc": 60.59,
+            "stale_ghost_pct": 12.11
+          },
+          "ood": {
+            "acc": 60.23,
+            "stale_ghost_pct": 20.16
+          }
+        },
+        {
+          "seed": 2,
+          "params": 10814,
+          "state_floats": 2112,
+          "time_s": 42.25,
+          "id": {
+            "acc": 63.91,
+            "stale_ghost_pct": 12.58
+          },
+          "ood": {
+            "acc": 63.2,
+            "stale_ghost_pct": 20.62
+          }
+        }
+      ],
+      "id_ghost_mean": 11.52,
+      "ood_ghost_mean": 18.94
+    },
+    "Hippo-TagCapture-V2": {
+      "params": 15305,
+      "state_floats": 3960,
+      "id_acc_mean": 66.56,
+      "id_acc_std": 1.6,
+      "ood_acc_mean": 65.44,
+      "ood_acc_std": 1.13,
+      "runs": [
+        {
+          "seed": 0,
+          "params": 15305,
+          "state_floats": 3960,
+          "time_s": 90.46,
+          "id": {
+            "acc": 66.21,
+            "stale_ghost_pct": 11.76
+          },
+          "ood": {
+            "acc": 64.06,
+            "stale_ghost_pct": 19.02
+          }
+        },
+        {
+          "seed": 1,
+          "params": 15305,
+          "state_floats": 3960,
+          "time_s": 89.72,
+          "id": {
+            "acc": 64.8,
+            "stale_ghost_pct": 12.46
+          },
+          "ood": {
+            "acc": 65.43,
+            "stale_ghost_pct": 18.95
+          }
+        },
+        {
+          "seed": 2,
+          "params": 15305,
+          "state_floats": 3960,
+          "time_s": 90.48,
+          "id": {
+            "acc": 68.67,
+            "stale_ghost_pct": 11.02
+          },
+          "ood": {
+            "acc": 66.84,
+            "stale_ghost_pct": 19.26
+          }
+        }
+      ],
+      "id_ghost_mean": 11.75,
+      "ood_ghost_mean": 19.08
+    }
+  },
+  "RealText-Delayed-Capture": {
+    "RAG-Cosine-384d (Unbounded)": {
+      "state_floats": "unbounded",
+      "id_acc_mean": 89.52,
+      "id_acc_std": 0.0,
+      "ood_acc_mean": 88.62,
+      "ood_acc_std": 0.0
+    },
+    "RAG-Recency-384d (Unbounded)": {
+      "state_floats": "unbounded",
+      "id_acc_mean": 86.39,
+      "id_acc_std": 0.0,
+      "ood_acc_mean": 84.26,
+      "ood_acc_std": 0.0
+    },
+    "Transformer-Win": {
+      "params": 10548,
+      "state_floats": 3648,
+      "id_acc_mean": 8.4,
+      "id_acc_std": 0.77,
+      "ood_acc_mean": 6.31,
+      "ood_acc_std": 0.04,
+      "runs": [
+        {
+          "seed": 0,
+          "params": 10548,
+          "state_floats": 3648,
+          "time_s": 1.67,
+          "id": {
+            "acc": 8.46
+          },
+          "ood": {
+            "acc": 6.31
+          }
+        },
+        {
+          "seed": 1,
+          "params": 10548,
+          "state_floats": 3648,
+          "time_s": 1.67,
+          "id": {
+            "acc": 7.42
+          },
+          "ood": {
+            "acc": 6.36
+          }
+        },
+        {
+          "seed": 2,
+          "params": 10548,
+          "state_floats": 3648,
+          "time_s": 1.67,
+          "id": {
+            "acc": 9.31
+          },
+          "ood": {
+            "acc": 6.25
+          }
+        }
+      ]
+    },
+    "Gated-DeltaNet-Big": {
+      "params": 42567,
+      "state_floats": 4096,
+      "id_acc_mean": 54.04,
+      "id_acc_std": 1.17,
+      "ood_acc_mean": 48.2,
+      "ood_acc_std": 1.28,
+      "runs": [
+        {
+          "seed": 0,
+          "params": 42567,
+          "state_floats": 4096,
+          "time_s": 25.95,
+          "id": {
+            "acc": 52.8
+          },
+          "ood": {
+            "acc": 47.27
+          }
+        },
+        {
+          "seed": 1,
+          "params": 42567,
+          "state_floats": 4096,
+          "time_s": 26.38,
+          "id": {
+            "acc": 53.71
+          },
+          "ood": {
+            "acc": 47.32
+          }
+        },
+        {
+          "seed": 2,
+          "params": 42567,
+          "state_floats": 4096,
+          "time_s": 25.01,
+          "id": {
+            "acc": 55.6
+          },
+          "ood": {
+            "acc": 50.0
+          }
+        }
+      ]
+    },
+    "TwoTimescale-DeltaNet": {
+      "params": 29481,
+      "state_floats": 4096,
+      "id_acc_mean": 6.01,
+      "id_acc_std": 1.09,
+      "ood_acc_mean": 6.2,
+      "ood_acc_std": 0.33,
+      "runs": [
+        {
+          "seed": 0,
+          "params": 29481,
+          "state_floats": 4096,
+          "time_s": 38.38,
+          "id": {
+            "acc": 7.36
+          },
+          "ood": {
+            "acc": 5.75
+          }
+        },
+        {
+          "seed": 1,
+          "params": 29481,
+          "state_floats": 4096,
+          "time_s": 37.3,
+          "id": {
+            "acc": 4.69
+          },
+          "ood": {
+            "acc": 6.53
+          }
+        },
+        {
+          "seed": 2,
+          "params": 29481,
+          "state_floats": 4096,
+          "time_s": 36.86,
+          "id": {
+            "acc": 5.99
+          },
+          "ood": {
+            "acc": 6.31
+          }
+        }
+      ]
+    },
+    "Sparse-Delta-Memory-Big": {
+      "params": 26167,
+      "state_floats": 4096,
+      "id_acc_mean": 42.68,
+      "id_acc_std": 0.78,
+      "ood_acc_mean": 39.49,
+      "ood_acc_std": 0.42,
+      "runs": [
+        {
+          "seed": 0,
+          "params": 26167,
+          "state_floats": 4096,
+          "time_s": 19.68,
+          "id": {
+            "acc": 41.6
+          },
+          "ood": {
+            "acc": 39.56
+          }
+        },
+        {
+          "seed": 1,
+          "params": 26167,
+          "state_floats": 4096,
+          "time_s": 20.31,
+          "id": {
+            "acc": 43.42
+          },
+          "ood": {
+            "acc": 39.96
+          }
+        },
+        {
+          "seed": 2,
+          "params": 26167,
+          "state_floats": 4096,
+          "time_s": 20.44,
+          "id": {
+            "acc": 43.03
+          },
+          "ood": {
+            "acc": 38.95
+          }
+        }
+      ]
+    },
+    "Titans-Surprise-Big": {
+      "params": 26697,
+      "state_floats": 4096,
+      "id_acc_mean": 38.74,
+      "id_acc_std": 23.82,
+      "ood_acc_mean": 34.39,
+      "ood_acc_std": 19.9,
+      "runs": [
+        {
+          "seed": 0,
+          "params": 26697,
+          "state_floats": 4096,
+          "time_s": 24.27,
+          "id": {
+            "acc": 54.43
+          },
+          "ood": {
+            "acc": 48.05
+          }
+        },
+        {
+          "seed": 1,
+          "params": 26697,
+          "state_floats": 4096,
+          "time_s": 24.14,
+          "id": {
+            "acc": 56.71
+          },
+          "ood": {
+            "acc": 48.88
+          }
+        },
+        {
+          "seed": 2,
+          "params": 26697,
+          "state_floats": 4096,
+          "time_s": 24.14,
+          "id": {
+            "acc": 5.08
+          },
+          "ood": {
+            "acc": 6.25
+          }
+        }
+      ]
+    },
+    "Slot-NoRecon": {
+      "params": 10814,
+      "state_floats": 2112,
+      "id_acc_mean": 63.52,
+      "id_acc_std": 1.44,
+      "ood_acc_mean": 57.64,
+      "ood_acc_std": 0.58,
+      "runs": [
+        {
+          "seed": 0,
+          "params": 10814,
+          "state_floats": 2112,
+          "time_s": 23.99,
+          "id": {
+            "acc": 61.85
+          },
+          "ood": {
+            "acc": 56.86
+          }
+        },
+        {
+          "seed": 1,
+          "params": 10814,
+          "state_floats": 2112,
+          "time_s": 23.93,
+          "id": {
+            "acc": 65.36
+          },
+          "ood": {
+            "acc": 58.26
+          }
+        },
+        {
+          "seed": 2,
+          "params": 10814,
+          "state_floats": 2112,
+          "time_s": 24.75,
+          "id": {
+            "acc": 63.35
+          },
+          "ood": {
+            "acc": 57.81
+          }
+        }
+      ]
+    },
+    "Hippo-Recon-Kalman": {
+      "params": 10814,
+      "state_floats": 2112,
+      "id_acc_mean": 64.8,
+      "id_acc_std": 0.7,
+      "ood_acc_mean": 59.68,
+      "ood_acc_std": 1.63,
+      "runs": [
+        {
+          "seed": 0,
+          "params": 10814,
+          "state_floats": 2112,
+          "time_s": 33.67,
+          "id": {
+            "acc": 64.97
+          },
+          "ood": {
+            "acc": 60.83
+          }
+        },
+        {
+          "seed": 1,
+          "params": 10814,
+          "state_floats": 2112,
+          "time_s": 33.6,
+          "id": {
+            "acc": 65.56
+          },
+          "ood": {
+            "acc": 60.83
+          }
+        },
+        {
+          "seed": 2,
+          "params": 10814,
+          "state_floats": 2112,
+          "time_s": 33.07,
+          "id": {
+            "acc": 63.87
+          },
+          "ood": {
+            "acc": 57.37
+          }
+        }
+      ]
+    },
+    "Hippo-TagCapture-V2": {
+      "params": 15305,
+      "state_floats": 3960,
+      "id_acc_mean": 60.48,
+      "id_acc_std": 3.16,
+      "ood_acc_mean": 49.72,
+      "ood_acc_std": 4.43,
+      "runs": [
+        {
+          "seed": 0,
+          "params": 15305,
+          "state_floats": 3960,
+          "time_s": 71.48,
+          "id": {
+            "acc": 59.64
+          },
+          "ood": {
+            "acc": 46.93
+          }
+        },
+        {
+          "seed": 1,
+          "params": 15305,
+          "state_floats": 3960,
+          "time_s": 71.16,
+          "id": {
+            "acc": 64.71
+          },
+          "ood": {
+            "acc": 55.97
+          }
+        },
+        {
+          "seed": 2,
+          "params": 15305,
+          "state_floats": 3960,
+          "time_s": 72.06,
+          "id": {
+            "acc": 57.1
+          },
+          "ood": {
+            "acc": 46.26
+          }
+        }
+      ]
+    }
+  }
+}

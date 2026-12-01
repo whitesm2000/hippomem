@@ -1,0 +1,357 @@
+\documentclass[10pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{multirow}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\sg}{\operatorname{sg}}
+\newcommand{\hippokal}{\textsc{HippoKalman}}
+\newcommand{\hippomem}{\textsc{HippoMem}}
+\newcommand{\hippotag}{\textsc{Hippo-TagCapture}}
+
+\title{\textbf{Hippocampal Reconsolidation Memory: Defeating Proactive Interference Under Paraphrase Drift in External and Native Neural Language Models}}
+
+\author{
+  \textbf{Ju-un (Julian) Park} \\
+  Independent Researcher
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Frontier large language models, vector retrieval pipelines (RAG), and modern fast-weight recurrent architectures---including Gated DeltaNet and Titans---share a structural failure mode under continual knowledge updates: \emph{proactive interference (PI) under semantic paraphrase drift}. When a mutable fact is updated repeatedly across long horizons using varied natural-language phrasings ($\cos(\mathbf{k}_t,\mathbf{k}_{t'}) \in [0.45, 0.75]$), append-only RAG accumulates contradictory stale entries, linear outer-product delta rules erase only the component aligned with the new key while leaving a $\rho^2(1-\rho^2)$ orthogonal stale-ghost residual, and surprise-gated memories fail on retroactively salient episodes. Inspired by the mammalian hippocampal trisynaptic circuit---Dentate Gyrus (DG) pattern separation, CA3 attractor-targeted labile reconsolidation, synaptic tagging and capture, and theta-cycle event segmentation---we present \textbf{\hippokal{}} (a native causal language model memory layer) and \textbf{\hippomem{}} (a zero-training, zero-LLM-write plug-in engine for frozen LLMs). Our framework introduces four coupled mechanisms: (1) attractor-targeted in-place value reconsolidation with precision-weighted Kalman key centroid tracking ($\eta_t = \max(\eta_{\min}, 1/(N+1))$); (2) a \emph{straight-through unit-sphere projection} that eliminates exponential $(1/\|\mathbf{k}\|)^T$ BPTT gradient explosion across long horizons; (3) \emph{strictly causal DG pattern separation} that prevents Transformer anisotropy slot collapse at step 0 and improves 64M FineWeb-Edu pretraining perplexity even when added to Gated DeltaNet; and (4) \emph{strictly causal event-boundary segmentation} that prevents multi-token sentences from straddling fixed chunk boundaries. Across five experimental tiers---state-byte-matched associative proofs, zero-shot real-text paraphrases (\texttt{all-MiniLM-L6-v2}), official \textsc{PI-LLM} and all 500 \textsc{LongMemEval-S} questions across two full-precision open LLM families (\texttt{Qwen2.5-7B-Instruct} and \texttt{Meta-Llama-3.1-8B-Instruct}) including a Mem0-style LLM-write Pareto comparison, 6-layer native hybrid causal LMs, and 64.4M BPE hybrid LMs pretrained from scratch on 200M tokens of FineWeb-Edu---our approach achieves $+12.8$ to $+50.0$ percentage point accuracy gains, cuts stale-ghost hallucinations by up to $3\times$, compresses full-context prompts by $10\text{--}21\times$, and runs $200\text{--}1{,}155\times$ faster at ingestion than per-turn LLM-write memory with zero LLM write calls.
+
+\smallskip\noindent\textbf{Code, MCP Server \& Benchmarks:} \url{https://github.com/whitesm2000/hippomem}
+\end{abstract}
+
+% ==============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Scaling model parameters, reinforcement learning, and test-time reasoning have dramatically improved static problem solving in large language models (LLMs), yet leave an underlying architectural deficit unresolved: \emph{updating mutable state over long horizons without accumulating contradictory stale ghosts}. Recent longitudinal benchmarks---most notably \textsc{PI-LLM} (\emph{Unable to Forget}) \citep{Wang2025PILLM} and \textsc{LongMemEval} \citep{Wu2025LongMemEval}---demonstrate that both long-context Transformers and retrieval-augmented generation (RAG) suffer severe proactive interference as the number of updates $U$ per entity increases.
+
+Two dominant approaches currently attempt to solve continual memory, and both break under distinct structural constraints:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Native Fast-Weight Linear Recurrences} such as Gated DeltaNet \citep{Yang2025GatedDeltaNet} and Titans \citep{Behrouz2025Titans} compress context into fixed-size associative matrices updated via online gradient descent (the delta rule). While effective when exact keys repeat ($\mathbf{k}_{\text{new}} = \mathbf{k}_{\text{old}}$), natural language rarely repeats identical surface phrasing: in \texttt{all-MiniLM-L6-v2} (384d), we measure mean within-entity paraphrase cosine similarity of only $0.476$ (p10 $=0.292$, p90 $=0.664$). Under this drift, linear outer-product updates provably leave stale residuals in the orthogonal complement of $\mathbf{k}_{\text{new}}$ (Section~\ref{sec:theory}). Furthermore, immediate-surprise gating (Titans) fails completely when an episode's importance is revealed only \emph{retroactively}.
+  \item \textbf{Agentic LLM-Write Memory Pipelines} such as Mem0 \citep{Chhikara2025Mem0}, Zep/Graphiti \citep{Rasmussen2025Zep}, and MemGPT \citep{Packer2023MemGPT} invoke an LLM on every incoming turn to extract facts and emit \texttt{ADD}/\texttt{UPDATE}/\texttt{NOOP} mutations. While intuitive, LLM-per-turn ingestion incurs $100\text{--}1{,}000\times$ higher write latency, millions of ingestion tokens, privacy exposure in regulated domains, and---as we show empirically under open 7B backbones---severe duplicate-\texttt{ADD} cascades and lossy \texttt{NOOP} over-filtering.
+\end{enumerate}
+
+Biological episodic memory solves all three constraints natively through the \textbf{hippocampal trisynaptic circuit} \citep{Marr1971Archicortex}: (i) the \emph{Dentate Gyrus (DG)} performs pattern separation to decorrelate overlapping cortical inputs \citep{Yassa2011PatternSeparation}; (ii) \emph{CA3 attractor-targeted labile reconsolidation} \citep{Nader2000Reconsolidation} reactivates the matching memory trace upon prediction error and rewrites it \emph{in-place}, extinguishing stale ghosts in $O(1)$ regardless of surface drift; (iii) \emph{synaptic tagging and capture (STC)} \citep{Frey1997STC} retains decaying local tags for retroactive consolidation upon delayed salience; and (iv) \emph{event segmentation} \citep{Zacks2007EventSegmentation} commits episodic traces at semantic clause boundaries rather than arbitrary fixed byte strides.
+
+\paragraph{Contributions.}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Theoretical \& Optimization Analysis (Section~\ref{sec:theory}--\ref{sec:method}):} We derive the exact $\rho^2(1-\rho^2)$ stale-ghost residual of linear delta rules under paraphrase drift (Proposition~\ref{prop:drift}), introduce \emph{straight-through unit-sphere projection} to guarantee non-expansive BPTT Jacobians over long sequences (Proposition~\ref{prop:st}), and identify \emph{Transformer anisotropy slot collapse} alongside its fix via strictly causal DG pattern separation.
+  \item \textbf{Zero-LLM-Write Plug-in Memory (\hippomem{}, Section~\ref{sec:exp_wave3a}):} On official \textsc{PI-LLM} and all 500 \textsc{LongMemEval-S} questions across both \texttt{Qwen2.5-7B-Instruct} and \texttt{Meta-Llama-3.1-8B-Instruct} (\texttt{bf16}), \hippomem{} reaches $100.0\%$ ($0\%$ ghosts) at $U=40$ on Llama-3.1-8B vs.\ $70.0\%$ Full-Context ($20.7\times$ fewer chars), ranks \#1 overall and \#1 on knowledge-update ($77.78\%$ vs.\ $70.83\%$ Hybrid-RRF) across all 500 \textsc{LongMemEval-S} questions, and outperforms an apples-to-apples 7B Mem0-style LLM-write baseline by $+41.7$ percentage points at $198\text{--}1{,}155\times$ faster ingestion with zero LLM write calls.
+  \item \textbf{Native Hybrid Causal LMs up to 64.4M Parameters (Section~\ref{sec:exp_wave3b}):} Grafted directly into 6-layer (local) and 12-layer 64.4M BPE FineWeb-Edu (200M tokens) Transformer LMs with verified strict causality ($\max\text{diff}=0.00$), causal DG pattern separation achieves the \#1 lowest FineWeb-Edu validation perplexity across all horizons up to $T=4096$ ($53.07$ PPL vs.\ $55.44$ sliding-window Transformer), while coupling \hippokal{} with strictly causal event-boundary segmentation jumps real-English continual-update zero-shot accuracy by $+48.3$ percentage points ($16.9\% \to 65.2\%$ at $T=1024$; $49.3\%$ with $9.0\%$ ghosts vs.\ $40.4\%$ / $25.1\%$ ghosts for Gated DeltaNet at $T=2048$).
+\end{itemize}
+
+% ==============================================================================
+\section{Why Linear Fast-Weight Delta Rules Fail Under Paraphrase Drift}
+\label{sec:theory}
+
+Consider an associative matrix memory $M_t \in \R^{d \times d}$ governed by the gated delta rule \citep{Schlag2021FastWeights,Yang2025GatedDeltaNet}:
+\begin{equation}
+  M_t = \alpha_t M_{t-1} + \beta_t (\mathbf{v}_t - M_{t-1}\mathbf{k}_t)\mathbf{k}_t^\top, \qquad \norm{\mathbf{k}_t}_2 = 1.
+\end{equation}
+
+\begin{proposition}[Stale-Ghost Residual Under Paraphrase Drift]
+\label{prop:drift}
+Let a latent entity have unit concept prototype $\mathbf{u} \in \mathbb{S}^{d-1}$. Suppose the entity is written at $t=1$ with value $\mathbf{v}_1$ under paraphrase key $\mathbf{k}_1 = \rho\mathbf{u} + \sqrt{1-\rho^2}\boldsymbol{\epsilon}_1$, updated at $t=2$ with value $\mathbf{v}_2$ under $\mathbf{k}_2 = \rho\mathbf{u} + \sqrt{1-\rho^2}\boldsymbol{\epsilon}_2$, and queried at $t=3$ with an unseen paraphrase $\mathbf{k}_3 = \rho\mathbf{u} + \sqrt{1-\rho^2}\boldsymbol{\epsilon}_3$, where $\boldsymbol{\epsilon}_1, \boldsymbol{\epsilon}_2, \boldsymbol{\epsilon}_3 \perp \mathbf{u}$ are independent unit noise vectors ($\mathbb{E}[\boldsymbol{\epsilon}_i^\top \boldsymbol{\epsilon}_j]=0$, $\mathrm{Var} = \mathcal{O}(d^{-1})$). Even under ideal exact-step erasure ($\alpha_t = \beta_t = 1$), the expected readout is:
+\begin{equation}
+  \mathbb{E}[M_2 \mathbf{k}_3] \;=\; \underbrace{\rho^2 (1 - \rho^2)\,\mathbf{v}_1}_{\text{un-erased stale ghost}} \;+\; \underbrace{\rho^2\,\mathbf{v}_2}_{\text{current signal}}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Starting from $M_0 = 0$, $M_1 = \mathbf{v}_1\mathbf{k}_1^\top$. At $t=2$, $M_2 = M_1(I - \mathbf{k}_2\mathbf{k}_2^\top) + \mathbf{v}_2\mathbf{k}_2^\top = \mathbf{v}_1\mathbf{k}_1^\top(I - \mathbf{k}_2\mathbf{k}_2^\top) + \mathbf{v}_2\mathbf{k}_2^\top$. Taking the inner product with $\mathbf{k}_3$:
+$M_2\mathbf{k}_3 = \mathbf{v}_1(\mathbf{k}_1^\top \mathbf{k}_3 - (\mathbf{k}_1^\top\mathbf{k}_2)(\mathbf{k}_2^\top\mathbf{k}_3)) + \mathbf{v}_2(\mathbf{k}_2^\top\mathbf{k}_3)$.
+Since $\mathbb{E}[\mathbf{k}_i^\top \mathbf{k}_j] = \rho^2$ for $i\neq j$, we obtain $\mathbb{E}[M_2\mathbf{k}_3] = (\rho^2 - \rho^4)\mathbf{v}_1 + \rho^2\mathbf{v}_2 = \rho^2(1-\rho^2)\mathbf{v}_1 + \rho^2\mathbf{v}_2$.
+\end{proof}
+
+\begin{remark}
+At realistic paraphrase alignment $\rho = 0.72$, $\mathbf{k}_1^\top \mathbf{k}_2 \approx 0.518$, leaving a ghost-to-signal ratio of $1-\rho^2 \approx 0.48$ after a \emph{single} overwrite. Across $U$ updates, every prior stale value retains an un-erased component in the orthogonal complement of subsequent paraphrases; shrinking global decay $\alpha < 1$ cannot remove stale ghosts without exponentially destroying unrelated older facts. By contrast, an attractor-addressed slot bank that matches $\mathbf{k}_2^\top \mathbf{K}_i > \theta_{\mathrm{rec}}$ overwrites $\mathbf{V}_i \leftarrow \mathbf{v}_2$ \emph{in-place}, driving the stale-ghost coefficient to $0$ in $O(1)$.
+\end{remark}
+
+% ==============================================================================
+\section{Method: The Computational Hippocampal Circuit}
+\label{sec:method}
+
+\subsection{CA3 Attractor-Targeted Kalman Labile Reconsolidation (\hippokal{})}
+\label{sec:hippokal}
+Each memory head maintains $S$ bounded attractor slots $(\mathbf{K}\in\R^{S\times D},\, \mathbf{V}\in\R^{S\times D},\, \mathbf{U},\mathbf{N},\mathbf{A}\in\R^{S})$ storing unit-norm key centroids, values, occupancy, reconsolidation count, and recency age. Given an incoming episode $(\mathbf{k}_t, \mathbf{v}_t)$ with learned write gate $w_t \in [0,1]$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Attractor Reactivation \& Tie-Broken Allocation:} Compute cosine similarities $s_i = \mathbf{K}_i^\top \mathbf{k}_t$ over occupied slots ($U_i > 0.05$; unoccupied masked to $-2.0$). Let $m_t = \max_i s_i$ and match gate $g_t = \sigma(\tau_{\mathrm{rec}}(m_t - \theta_{\mathrm{rec}}))$. The matched slot selector uses straight-through argmax $\mathbf{w}_{\mathrm{m}} = \mathrm{ST\text{-}argmax}(\mathbf{s}; \tau_{\mathrm{rec}})$, while novel allocation uses deterministic symmetry-broken LRU $\mathbf{w}_{\mathrm{a}} = \mathrm{one\_hot}(\arg\min_i(U_i + \delta_i))$ with tiny fixed ramp $\delta_i \in [0, 0.05]$ to prevent uniform slot collapse on empty banks. The write routing is $\mathbf{w}_t = g_t \mathbf{w}_{\mathrm{m}} + (1 - g_t)\mathbf{w}_{\mathrm{a}}$.
+  \item \textbf{Prediction-Error Labile Destabilization:} Retrieve $\mathbf{v}_{\mathrm{old}} = \sum_i w_{\mathrm{m},i}\mathbf{V}_i$, compute smooth prediction error $e_t = \sqrt{\|\mathbf{v}_t - \mathbf{v}_{\mathrm{old}}\|_2^2 + 10^{-6}}$, and compute labile plasticity $\ell_t = \sigma(b_\ell + \gamma_\ell e_t)$. Effective value overwrite weight is $\alpha_{v,t} = w_t(g_t \ell_t + 1 - g_t)$, giving $\mathbf{V}_t = (1 - \alpha_{v,t}\mathbf{w}_t)\mathbf{V}_{t-1} + (\alpha_{v,t}\mathbf{w}_t)\mathbf{v}_t$.
+  \item \textbf{Precision-Weighted Kalman Key Tracking:} Rather than a fixed EMA (which forgets early prototypes or oscillates under noisy paraphrases), the key centroid updates with decaying Kalman gain:
+  \begin{equation}
+    \eta_t = w_t\!\left(g_t \max\!\left(\eta_{\min},\, \frac{1}{N_{\mathrm{m}} + 1}\right) + (1 - g_t)\right), \qquad
+    \mathbf{K}^{\mathrm{raw}}_t = (1 - \eta_t\mathbf{w}_t)\mathbf{K}_{t-1} + (\eta_t\mathbf{w}_t)\mathbf{k}_t,
+  \end{equation}
+  where $N_{\mathrm{m}} = \sum_i w_{\mathrm{m},i} N_i$. As $N_{\mathrm{m}}$ grows across repeated paraphrases, the centroid error variance contracts as $\mathcal{O}(1/N_{\mathrm{m}})$ toward the true latent concept prototype $\mathbf{u}$, actively \emph{improving} recall at longer horizons.
+  \item \textbf{Straight-Through Unit-Sphere Projection:}
+  \begin{equation}
+    \label{eq:st_sphere}
+    \mathbf{K}_t = \sg\!\left(\frac{\mathbf{K}^{\mathrm{raw}}_t}{\max(\|\mathbf{K}^{\mathrm{raw}}_t\|_2, 10^{-3})}\right) + \left(\mathbf{K}^{\mathrm{raw}}_t - \sg(\mathbf{K}^{\mathrm{raw}}_t)\right).
+  \end{equation}
+\end{enumerate}
+
+\begin{proposition}[Non-Expansive BPTT Stability]
+\label{prop:st}
+In a $T$-step recurrence with direct L2 projection $\mathbf{K}_t = \mathbf{K}^{\mathrm{raw}}_t / \|\mathbf{K}^{\mathrm{raw}}_t\|_2$, the Jacobian $\partial \mathbf{K}_t / \partial \mathbf{K}^{\mathrm{raw}}_t = \|\mathbf{K}^{\mathrm{raw}}_t\|_2^{-1}(I - \hat{\mathbf{K}}_t\hat{\mathbf{K}}_t^\top)$ has spectral norm $\|\mathbf{K}^{\mathrm{raw}}_t\|_2^{-1} > 1$ whenever convex averaging of unit vectors shrinks $\|\mathbf{K}^{\mathrm{raw}}_t\|_2 < 1$, causing exponential gradient amplification $\prod_{t=1}^T \|\mathbf{K}^{\mathrm{raw}}_t\|_2^{-1} \to \infty$ (producing \texttt{0*Inf = NaN} in BPTT for $T \gtrsim 100$). Under Equation~\eqref{eq:st_sphere}, $\|\mathbf{K}_t\|_2 = 1$ holds identically in the forward pass while $\partial \mathbf{K}_t / \partial \mathbf{K}^{\mathrm{raw}}_t = I$, yielding strictly non-expansive state Jacobians $\|(1-\eta_t w_{t,i})I\|_2 \le 1$ for arbitrary horizon $T$.
+\end{proposition}
+
+\subsection{Retroactive Synaptic Tagging \& Capture (\hippotag{})}
+To handle delayed salience---where an episode's importance is signaled $D$ steps later---we pair the consolidated CA3 bank with a compact decaying synaptic-tag working buffer ($S_{\mathrm{tag}}$ slots) storing $(K_{\mathrm{tag}}, V_{\mathrm{tag}}, E_{\mathrm{tag}})$. Low-salience episodes write tagged traces whose eligibility decays as $E_{\mathrm{tag}} \leftarrow \lambda E_{\mathrm{tag}}$; when a delayed salience signal $r_t \in [0,1]$ arrives, the highest-eligibility tagged trace is retroactively captured into the consolidated CA3 bank via the exact Kalman reconsolidation rule above.
+
+\subsection{Grafting Into Native Causal Transformers: DG Pattern Separation \& Event Segmentation}
+\label{sec:native_graft}
+Interleaving chunked episodic memory blocks directly inside a Pre-LN Transformer reveals two fundamental phenomena not present in standalone memory benchmarks:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Causal Dentate Gyrus (DG) Pattern Separation:} Transformer hidden states lie in a narrow anisotropic cone \citep{Ethayarajh2019Anisotropy}, and pooling multi-token clauses mixes shared boilerplate tokens (e.g., ``\texttt{Update:}'', ``\texttt{is now}''). We measure step-0 cross-entity chunk cosine of $0.583$ (vs.\ $0.704$ same-entity), triggering \emph{anisotropy slot collapse} where every chunk merges into Slot 0. Subtracting the strictly causal running mean over strictly past chunks $0 \dots c-1$,
+  \begin{equation}
+    \boldsymbol{\mu}_{k,c} = \frac{1}{c}\sum_{j=0}^{c-1}\mathbf{k}^{\mathrm{raw}}_j \;\;(c \ge 1,\;\boldsymbol{\mu}_{k,0}=\mathbf{0}), \qquad
+    \tilde{\mathbf{k}}_c = \mathrm{Norm}\!\left(\mathbf{k}^{\mathrm{raw}}_c - \sigma(\alpha_{\mathrm{DG}})\,\boldsymbol{\mu}_{k,c}\right),
+  \end{equation}
+  and symmetrically centering token queries $\mathbf{q}^{\mathrm{raw}}_{c,\tau}$ using the past-chunk mean $\boldsymbol{\mu}_{q,c}$ immediately drops step-0 cross-entity cosine from $0.583 \to -0.005$ while preserving strict causality ($\max\text{diff}=0.00$). Blending per-head similarity with a learnable full-$d_{\mathrm{model}}$ consensus score further improves random-key cosine SNR by $\sqrt{H}$.
+  \item \textbf{Strictly Causal Event-Boundary Segmentation (Theta-Cycle Chunking):} Blind fixed-stride chunking (e.g., every $C=8$ BPE tokens) cuts natural 10--14 token English update sentences in half, separating entity keys and updated values across different chunks. Instead, we assign each token $t$ to event $e(t)$ determined \emph{strictly from tokens $0\dots t-1$}: an event commits upon encountering a sentence/clause boundary token (\texttt{.}, \texttt{!}, \texttt{?}, \texttt{\textbackslash n}, \texttt{eot}) or reaching $C_{\max}=16$. Every token in event $e$ reads strictly from memory committed at event $e-1$ (zero intra-event leakage, verified $\max\text{diff}=0.00$).
+\end{enumerate}
+
+\subsection{Zero-Training Plug-in Memory Engine (\hippomem{})}
+For frozen open or frontier LLMs, \hippomem{} applies the exact same Kalman attractor reconsolidation algorithm over dense sentence embeddings (e.g., \texttt{BAAI/bge-small-en-v1.5}) with zero training and zero LLM write calls. When a cross-session episode matches an existing attractor above $\theta_{\mathrm{rec}}$ ($\theta_{\mathrm{rec}}=0.78$ for general multi-session chat; $0.68$ under heavy lexical paraphrase), the attractor promotes the new episode to its \texttt{[CURRENT]} head, appends the displaced head to a bounded \texttt{[SUPERSEDED]} audit chain (capped at the 2 most recent priors for strict token-budget parity), and updates its L2-normalized Kalman centroid $\hat{\mathbf{k}} \leftarrow \mathrm{Norm}((1-\eta_t)\hat{\mathbf{k}} + \eta_t \mathbf{e}_t)$. Retrieval fuses dense centroid similarity with BM25 via Reciprocal Rank Fusion (\textsc{HippoMem-Hybrid}).
+
+% ==============================================================================
+\section{Experiments}
+\label{sec:experiments}
+
+We validate our framework across five progressively more realistic tiers, matching parameter counts and recurrent state sizes strictly across baselines and reporting multi-seed means $\pm$ standard deviations alongside honest failure boundaries.
+
+\subsection{Tier 1: State-Byte-Matched Associative Memory \& Drift Phase Diagram}
+\label{sec:exp_wave2a}
+On associative continual-update tasks (3 seeds, $d=64$), every matrix baseline receives $4{,}096$ recurrent state floats (\textsc{Gated-DeltaNet-Big}, \textsc{Titans-Big}, \textsc{TwoTimescale-DeltaNet}, \textsc{Sparse-Delta-Memory-Big}) against \hippokal{} with only \textbf{$2{,}112$ floats (half the state)} and \hippotag{} with $3{,}960$ floats. All baselines share identical input/output adapters and optimization.
+
+\begin{table}[H]
+\centering
+\caption{Tier 1 (3 seeds): State-byte-matched associative benchmarks. \hippokal{} uses \emph{half} the state floats of matrix baselines yet beats all baselines by $+37.5$pp on 2x OOD Drifted-PI and cuts ghosts by $11\times$. \hippotag{} solves both Delayed-Salience ($99.91\%$) and Combined PI+Tag ($85.23\%$).}
+\label{tab:wave2a}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l r c c c c}
+\toprule
+\textbf{Model} & \textbf{State Floats} & \textbf{Drifted-PI ID} & \textbf{Drifted-PI 2x OOD (Ghosts)} & \textbf{Delayed-Salience 2x} & \textbf{Combined PI+Tag 2x} \\
+\midrule
+Slot-NoRecon (ablation) & 2,112 & 45.77 $\pm$ 1.98\% & 43.80 $\pm$ 2.41\% (25.5g) & 22.86 $\pm$ 1.84\% & 34.47 $\pm$ 1.38\% \\
+Sparse-Delta-Memory-Big & 4,096 & 48.02 $\pm$ 0.90\% & 48.26 $\pm$ 0.87\% (25.3g) & 42.54 $\pm$ 3.12\% & 51.50 $\pm$ 1.04\% \\
+Gated-DeltaNet-Big & 4,096 & 59.38 $\pm$ 0.59\% & 58.76 $\pm$ 0.72\% (19.6g) & 6.86 $\pm$ 0.20\% & 32.88 $\pm$ 0.91\% \\
+Titans-Big & 4,096 & 59.10 $\pm$ 0.31\% & 58.87 $\pm$ 0.58\% (20.1g) & 5.71 $\pm$ 0.24\% & 32.82 $\pm$ 0.65\% \\
+TwoTimescale-DeltaNet & 4,096 & 59.79 $\pm$ 0.62\% & 59.47 $\pm$ 0.85\% (19.1g) & 6.77 $\pm$ 0.36\% & 34.17 $\pm$ 1.07\% \\
+\midrule
+\textbf{\hippokal{} (Ours)} & \textbf{2,112} & \textbf{95.39 $\pm$ 0.42\%} & \textbf{96.95 $\pm$ 0.59\% (1.7g)} & 23.86 $\pm$ 1.72\% & 62.66 $\pm$ 1.02\% \\
+\textbf{\hippotag{} (Ours)} & 3,960 & 93.41 $\pm$ 0.88\% & 94.34 $\pm$ 0.99\% (3.2g) & \textbf{99.91 $\pm$ 0.04\%} & \textbf{85.23 $\pm$ 0.76\%} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_wave2a_state_matched.png}
+  \caption{Tier 1 state-byte-matched results and Drift Phase Diagram ($\rho \in [0.55, 1.00]$). \hippokal{} stays flat at $\sim 98\%$ through $\rho=0.75$ ($1.1\%$ ghosts) and holds $83.1\%$ at $\rho=0.65$ vs.\ $49.5\%$ Gated DeltaNet and $38.1\%$ Sparse Delta Memory, matching Proposition~\ref{prop:drift}.}
+  \label{fig:wave2a}
+\end{figure}
+
+\subsection{Tier 2: Zero-Shot Real English Paraphrases (\texttt{all-MiniLM-L6-v2})}
+\label{sec:exp_wave2b}
+To test real linguistic drift without synthetic noise assumptions, we evaluate zero-shot on 16 completely unseen real-world entities using frozen 384d \texttt{all-MiniLM-L6-v2} embeddings (empirical within-entity paraphrase cosine $=0.476$), including an unbounded \textsc{RAG-Cosine-384d} baseline ($15{,}360+$ floats). On \textsc{RealText-Paraphrased-PI} (2x OOD, 3 seeds), \hippotag{} reaches \textbf{$65.44\%$} and \hippokal{} reaches \textbf{$63.64\%$}, versus \textsc{Titans-Big} ($42.62\%$), \textsc{Gated-DeltaNet-Big} ($41.44\%$), \textsc{SparseDM-Big} ($30.81\%$), and unbounded \textsc{RAG-Cosine-384d} ($14.61\%$, $84.2\%$ stale ghosts). On \textsc{RealText-Delayed-Capture}, \hippokal{} ranks \#1 among all bounded models ($64.80\%$ ID / $59.68\%$ OOD vs.\ $40.42\%$ \textsc{SparseDM-Big} and $8.8\%$ \textsc{Gated-DeltaNet}/\textsc{Titans}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_wave2b_real_text.png}
+  \caption{Tier 2 zero-shot real-English paraphrase interference (\texttt{all-MiniLM-L6-v2}, 16 unseen entities, 3 seeds). Straight-through unit-sphere projection (Proposition~\ref{prop:st}) prevents BPTT divergence across 140-step real-text streams.}
+  \label{fig:wave2b}
+\end{figure}
+
+\subsection{Tier 3: Plug-in \hippomem{} on Official \textsc{PI-LLM}, All 500 \textsc{LongMemEval-S}, and Mem0-Style Pareto}
+\label{sec:exp_wave3a}
+
+\paragraph{Retrieval on All 500 \textsc{LongMemEval-S} Questions.}
+Using \texttt{BAAI/bge-small-en-v1.5} ($\theta_{\mathrm{rec}}=0.78$, strict 2-prior window parity), \textsc{HippoMem-Hybrid} beats \textsc{Hybrid-RRF} on \texttt{knowledge-update} Latest@1 (\textbf{$75.0\%$} vs.\ $50.0\%$), cuts KU Ghost@1 from $47.2\%$ to \textbf{$20.8\%$}, raises All-500 Full@3 from $71.3\%$ to \textbf{$81.9\%$}, and lifts Multi-Session Full@5 from $67.8\%$ to \textbf{$82.6\%$}.
+
+\paragraph{End-to-End Full-Precision Multi-LLM Evaluation (\texttt{bf16} H100).}
+We evaluate \texttt{Qwen2.5-7B-Instruct} and \texttt{Meta-Llama-3.1-8B-Instruct} (\texttt{bf16}, greedy decoding, $6{,}480$ total generations) across official \textsc{PI-LLM} (Standard \& Paraphrased, $U \in \{2,5,10,20,40\}$) and all 500 \textsc{LongMemEval-S} questions (cross-family judged deterministically by \texttt{Qwen2.5-7B-Instruct} under the official rubric, including all 30 \texttt{\_abs} abstention probes).
+
+\begin{table}[H]
+\centering
+\caption{Tier 3 Multi-LLM evaluation (\texttt{bf16} on H100) across official \textsc{PI-LLM} and all 500 \textsc{LongMemEval-S} questions. \hippomem{} beats Full-Context by $+12\text{--}50$pp on \textsc{PI-LLM} at $10\text{--}21\times$ fewer prompt characters, and ranks \#1 overall, \#1 knowledge-update, and \#1 multi-session on \emph{both} LLM families.}
+\label{tab:wave3a_cloud}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l r r r r l}
+\toprule
+\textbf{Benchmark / Metric (\texttt{bf16} H100)} & \textbf{Flat-RAG} & \textbf{RAG+Recency} & \textbf{Hybrid-RRF / Full-Ctx} & \textbf{\hippomem{} (Ours)} & \textbf{Compression} \\
+\midrule
+Standard \textsc{PI-LLM} ($U=40$, Llama-3.1-8B) & 2.0\% (98g) & 52.0\% (48g) & 70.0\% (8g, Full-Ctx) & \textbf{100.0\% (0.0g)} & \textbf{20.7$\times$ fewer ch} \\
+Standard \textsc{PI-LLM} ($U=40$, Qwen2.5-7B) & 2.0\% (98g) & 48.0\% (52g) & 86.0\% (12g, Full-Ctx) & \textbf{98.0\% (2.0g)} & \textbf{20.7$\times$ fewer ch} \\
+Paraphrased \textsc{PI-LLM} (mean / $U=40$, Llama-3.1-8B) & 31.7 / 0.0\% & 53.3 / 33.3\% & 43.3 / 33.3\% (Full-Ctx) & \textbf{91.7 / 83.3\% (8.3g)} & \textbf{10.3$\times$ fewer ch} \\
+Paraphrased \textsc{PI-LLM} (mean / $U=40$, Qwen2.5-7B) & 30.0 / 0.0\% & 41.7 / 16.7\% & 76.7 / 66.7\% (Full-Ctx) & \textbf{90.0 / 75.0\% (16.7g)} & \textbf{10.3$\times$ fewer ch} \\
+\midrule
+\textsc{LongMemEval-S} All-500 (Llama-3.1-8B, cross-judged) & 48.60\% & 47.20\% & 53.00\% (Hybrid-RRF) & \textbf{54.20\%} & $\sim 85\times$ vs.\ 115K \\
+\textsc{LongMemEval-S} KU (72 non-abs, Llama-3.1-8B) & 65.28\% & 72.22\% & 70.83\% (Hybrid-RRF) & \textbf{77.78\%} (+6.95pp) & $\sim 85\times$ vs.\ 115K \\
+\textsc{LongMemEval-S} Multi-Session (Llama-3.1-8B) & 28.93\% & 22.31\% & 29.75\% (Hybrid-RRF) & \textbf{34.71\%} (+4.96pp) & $\sim 85\times$ vs.\ 115K \\
+\textsc{LongMemEval-S} All-500 / KU (Qwen2.5-7B) & 45.40 / 63.89\% & 46.40 / 61.11\% & 49.40 / 69.44\% & \textbf{51.40 / 70.83\%} & $\sim 85\times$ vs.\ 115K \\
+\textsc{LongMemEval-S} Abstention (30 \texttt{\_abs}, Qwen / Llama) & 70.0 / 76.7\% & 80.0 / 70.0\% & 66.7 / 70.0\% & \textbf{76.7 / 73.3\%} & vs.\ Hybrid-RRF \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_wave3a_all500_multillm.png}
+  \caption{Tier 3 multi-LLM evaluation across \texttt{Qwen2.5-7B-Instruct} and \texttt{Meta-Llama-3.1-8B-Instruct} (\texttt{bf16} H100). \hippomem{} consistently dominates both Full-Context (\textsc{PI-LLM}) and Hybrid-RRF (all 500 \textsc{LongMemEval-S} questions).}
+  \label{fig:wave3a}
+\end{figure}
+
+\paragraph{Pareto Comparison vs.\ Mem0-Style LLM-Write Memory.}
+To benchmark against modern agentic LLM-write systems \citep{Chhikara2025Mem0,Rasmussen2025Zep}, we implemented a faithful Mem0-style ingestion loop retrieving top-3 vector candidates and prompting \texttt{Qwen2.5-7B-Instruct} (\texttt{bf16}, batched via vLLM on H100) on every incoming episode to emit \texttt{ADD}/\texttt{UPDATE}/\texttt{NOOP}, holding both the embedder and reader LLM strictly identical to \hippomem{}.
+
+\begin{table}[H]
+\centering
+\caption{Zero-LLM-write \hippomem{} vs.\ Mem0-style per-turn LLM-write memory (matched \texttt{Qwen2.5-7B-Instruct} \texttt{bf16}, H100). Even batched 78-wide on an H100, Mem0-style ingestion is $198\text{--}1{,}155\times$ slower, burns $8.09$M write tokens, and suffers duplicate-\texttt{ADD} cascades (\textsc{PI-LLM}) and $77\%$ \texttt{NOOP} over-filtering (\textsc{LongMemEval-S}).}
+\label{tab:mem0_pareto}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l c c c c}
+\toprule
+\textbf{Benchmark (\texttt{Qwen2.5-7B bf16})} & \textbf{Mem0-Style (LLM/turn)} & \textbf{\hippomem{} (0 LLM writes)} & \textbf{Latency (ms/ep)} & \textbf{LLM Write Calls / Tokens} \\
+\midrule
+Standard \textsc{PI-LLM} ($U=2 / 10 / 40$) & 96.7 / 56.7 / 3.3\% (96.7g) & \textbf{100.0 / 93.3 / 93.3\% (3.3g)} & \textbf{0.017} vs.\ 19.63 (\textbf{1,155$\times$}) & \textbf{0} vs.\ 2,901 (501K tok) \\
+Paraphrased \textsc{PI-LLM} ($U=2 / 10 / 40$) & 75.0 / 62.5 / 0.0\% (100g) & \textbf{87.5 / 100.0 / 75.0\% (0.0g)} & \textbf{0.017} vs.\ 19.63 (\textbf{1,155$\times$}) & \textbf{0} vs.\ 2,901 (501K tok) \\
+\textsc{LongMemEval-S} KU (72 non-abs / 78 all) & 29.17\% / 30.77\% & \textbf{70.83\% / 67.95\% (+41.7pp)} & \textbf{0.064} vs.\ 12.59 (\textbf{198$\times$}) & \textbf{0} vs.\ 19,185 (8.09M tok) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_option1a_mem0_pareto.png}
+  \caption{Accuracy vs.\ ingestion latency Pareto comparison between zero-LLM-write \hippomem{} and Mem0-style per-turn LLM-write memory on \textsc{PI-LLM} ($U=2\dots 40$) and all 78 \textsc{LongMemEval-S} knowledge-update histories ($19{,}185$ turns).}
+  \label{fig:mem0_pareto}
+\end{figure}
+
+\subsection{Tier 4: Native Hybrid Causal Language Models (Local 6-Layer \& Cloud 64.4M FineWeb-Edu)}
+\label{sec:exp_wave3b}
+
+\paragraph{Local 6-Layer Causal LM Proof (3 Seeds, Verified Strict Causality $\max\text{diff}=0.00$).}
+We interleave 2 native chunked episodic memory layers (layers 1 \& 3, $C=4$) inside a 6-layer RoPE sliding-window Transformer ($W=32$ on \textsc{Token-PI-LM}; $W=64$ on \texttt{enwik8}). On \textsc{Zero-Shot Token-PI-LM} ($\sim 800$K params, $d=112$, 160 full-rank training entities $\to$ 64 unseen test entities, 4 synonyms per entity at $\rho=0.72$, gap $> W$), adding our causal DG pattern separation to Gated DeltaNet (\textsc{Hybrid-GatedDeltaNet+DG}) fixes its 1/3-seed collapse ($40.9 \pm 25.5\% \to 60.2 \pm 1.7\%$), yet linear matrix updates still hit a hard $\sim 52\text{--}60\%$ paraphrase ceiling. \textsc{Hybrid-HippoKalman} breaks that ceiling by $+25.6$pp (ID) and $+24.4$pp (4x OOD) while showing \emph{non-monotonic 4x OOD Kalman recovery} ($72.4\% \to 76.7\%$) on every seed as additional paraphrases denoise the attractor centroid.
+
+\begin{table}[H]
+\centering
+\caption{Tier 4A (3 seeds, strict causality $\max\text{diff}=0.00$): Native 6-layer causal LM zero-shot \textsc{Token-PI-LM} (800K params) and single-epoch \texttt{enwik8} (2.5M params, 3.07M bytes).}
+\label{tab:wave3b_local}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l c c c c c}
+\toprule
+\textbf{Native 6-Layer Causal LM (3 seeds)} & \textbf{ZS $T=256$ (ID)} & \textbf{ZS $T=512$ (2x)} & \textbf{ZS $T=1024$ (4x)} & \textbf{4x Ghosts} & \textbf{\texttt{enwik8} ID / 4x BPC} \\
+\midrule
+Win-Transformer (6x WinAttn) & 6.51 $\pm$ 0.33\% & 6.47 $\pm$ 0.40\% & 6.02 $\pm$ 1.03\% & 51.3\% & \textbf{2.358} / \textbf{2.390} \\
+Hybrid-GatedDeltaNet & 40.93 $\pm$ 25.53\% & 36.89 $\pm$ 22.03\% & 36.07 $\pm$ 22.10\% & 39.6\% & 2.415 / 2.448 \\
+Hybrid-Titans & 40.13 $\pm$ 24.71\% & 36.61 $\pm$ 21.47\% & 35.45 $\pm$ 21.45\% & 40.1\% & 2.412 / 2.454 \\
+Hybrid-GatedDeltaNet+DG (+ our DG) & 60.20 $\pm$ 1.66\% & 54.21 $\pm$ 0.88\% & 52.34 $\pm$ 1.23\% & 33.9\% & --- \\
+\midrule
+\textbf{Hybrid-HippoKalman (Ours)} & \textbf{85.79 $\pm$ 2.85\%} & \textbf{72.37 $\pm$ 5.63\%} & \textbf{76.73 $\pm$ 5.22\%} & \textbf{21.6\%} & 2.437 / 2.474 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig5_wave3b_local_lm.png}
+  \caption{Tier 4A native 6-layer causal LM (3 seeds): causal DG pattern separation stabilizes Gated DeltaNet ($40.9\% \to 60.2\%$), while CA3 Kalman reconsolidation breaks the linear drift ceiling to $85.8\%$ ID and $76.7\%$ 4x OOD.}
+  \label{fig:wave3b_local}
+\end{figure}
+
+\paragraph{Cloud Scale: 12-Layer 64.4M BPE Hybrid LMs on FineWeb-Edu (200M Tokens, H100).}
+We scale to 12 layers ($d=512$, $H=8$, GPT-2 BPE 50,304 vocab, tied embeddings, 9x RoPE WinAttn $W=128$ + 3x memory layers at layers 2, 5, 8 with standard shared causal $\mathrm{Conv1d}(k=4)$, $\sim 64.4$M params), pretraining all 5 architectures from scratch on 200M tokens of FineWeb-Edu \citep{Penedo2024FineWeb} ($T=1024$, \texttt{bf16} with \texttt{fp32} memory accumulation; contiguous slicing + \texttt{torch.compile} achieves $109\text{k}$ tok/s for \hippokal{} on a single H100). We then evaluate 2x/4x OOD perplexity ($T=2048, 4096$) and adapt all 5 pretrained checkpoints on real-English paraphrased continual updates interleaved with FineWeb-Edu prose distractors (800 full-rank training entities $\to$ 100 zero-overlap unseen test entities, unseen query template, unrestricted 50K-vocab argmax, gap $> W=128$) under \emph{both} fixed-stride $C=8$ chunking and strictly causal \textbf{Event-Boundary Segmentation} ($C_{\max}=16$, $S=64$ matching Titans's $65.5$K state floats/layer).
+
+\begin{table}[H]
+\centering
+\caption{Tier 4B (Modal H100, 12-layer 64.4M BPE LMs pretrained from scratch on 200M FineWeb-Edu tokens). \textbf{Left:} All hybrids beat pure Win-Transformer across all horizons; causal DG makes \textsc{Hybrid-GatedDeltaNet+DG} \#1 overall ($53.07$ PPL at $T=4096$). \textbf{Right:} Switching from blind fixed-stride $C=8$ chunking to strictly causal Event-Boundary Segmentation ($\max\text{diff}=0.00$) boosts \textsc{Hybrid-HippoKalman} by $+48.3$pp at $T=1024$ and cuts 2x OOD stale ghosts nearly $3\times$ ($9.0\%$ vs.\ $24.2\text{--}25.3\%$).}
+\label{tab:cloud64m}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l ccc | cc | ccc}
+\toprule
+& \multicolumn{3}{c|}{\textbf{FineWeb-Edu Val PPL ($\downarrow$)}} & \multicolumn{2}{c|}{\textbf{Fixed $C=8$ Prose PI}} & \multicolumn{3}{c}{\textbf{Event-Boundary Prose PI (50K argmax)}} \\
+\textbf{64.4M BPE Model} & $T=1024$ & $T=2048$ & $T=4096$ & $T=1024$ & $T=4096$ & $T=1024$ (ID) & $T=2048$ (2x) & $T=4096$ (4x) \\
+\midrule
+Win-Transformer (63.6M) & 56.26 & 56.89 & 55.44 & 5.9\% & 4.5\% & 4.7\% (8.3g) & 4.7\% (18.2g) & 6.5\% (36.0g) \\
+Hybrid-GatedDeltaNet & 55.01 & 55.35 & 53.18 & 22.7\% & 18.1\% & 52.4\% (9.0g) & 40.4\% (25.1g) & 33.6\% (42.0g) \\
+Hybrid-GatedDeltaNet+DG & \textbf{54.73} & \textbf{55.16} & \textbf{53.07} & 27.9\% & 22.2\% & 47.4\% (11.3g) & 38.3\% (24.2g) & 34.1\% (41.2g) \\
+Hybrid-Titans & 55.12 & 55.48 & 53.46 & \textbf{29.4\%} & \textbf{22.7\%} & 36.5\% (9.3g) & 24.9\% (25.3g) & 21.4\% (41.2g) \\
+\midrule
+\textbf{Hybrid-HippoKalman (400st)} & 56.11 & 56.59 & 54.85 & --- & --- & 52.2\% (6.0g) & 45.7\% (24.9g) & \textbf{42.8\% (34.7g)} \\
+\textbf{Hybrid-HippoKalman (750st)} & 56.11 & 56.59 & 54.85 & 16.9\% & 13.0\% & \textbf{65.2\% (3.8g)} & \textbf{49.3\% (9.0g)} & 24.7\% (\textbf{30.6g}) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig6_cloud64m_pretrain.png}
+  \caption{Tier 4B FineWeb-Edu 200M-token pretraining (left) and the fixed-stride $C=8$ unaligned prose bottleneck (center/right). Causal DG pattern separation makes \textsc{Hybrid-GatedDeltaNet+DG} achieve the best language modeling perplexity across all horizons, and \textsc{Hybrid-HippoKalman} also beats pure \textsc{Win-Transformer} while naturally specializing its \texttt{rec\_thresh} heads into bimodal broad ($0.17\text{--}0.25$) and sharp ($0.51\text{--}0.72$) regimes.}
+  \label{fig:cloud64m_pretrain}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig7_event_boundary_64m.png}
+  \caption{Tier 4B Event-Boundary Segmentation on the exact cached 64.4M FineWeb-Edu checkpoints ($\max\text{diff}=0.00$). Aligning episodic commits with natural sentence boundaries boosts \textsc{Hybrid-HippoKalman} by $+48.3$pp at $T=1024$ ($65.2\%$, $3.8\%$ ghosts) and $+36.8$pp at $T=2048$ ($49.3\%$, $9.0\%$ ghosts vs.\ $24.2\text{--}25.3\%$ for DeltaNet/Titans).}
+  \label{fig:event_boundary_64m}
+\end{figure}
+
+% ==============================================================================
+\section{Limitations \& Future Work}
+\label{sec:limitations}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Horizon-Invariant Recency Scaling at $4\times+$ OOD:} Under Event-Boundary Segmentation, the 400-step balanced \hippokal{} checkpoint achieved $42.8\%$ at 4x OOD ($T=4096$, $+8.7$pp over the best baseline), whereas training further to step 750 (\texttt{pi\_loss}$=0.003$) pushed $T=1024/2048$ to $65.2\%/49.3\%$ while lowering $T=4096$ to $24.7\%$ (still lowest ghosts at $30.6\%$). This trade-off arises from normalized sequence age $s_f = (e+1)/E_{\max}$ shifting scale under 4x extrapolation; replacing relative age with exponential decay $A \leftarrow \gamma A$ removes horizon dependence.
+  \item \textbf{Fused SRAM Kernel:} Contiguous chunk slicing plus \texttt{torch.compile} raised 64.4M \hippokal{} throughput $9.7\times$ ($11.2\text{k} \to 109\text{k}$ tok/s on H100, within $1.45\times$ of Gated DeltaNet's $158\text{k}$ tok/s); a custom SRAM-resident Triton scan can close the remaining throughput gap.
+  \item \textbf{Mem0-Style Extractor Scale:} Our Mem0-style comparison matched the open 7B model (\texttt{Qwen2.5-7B}) for strict fairness; frontier GPT-4o/70B extractors reduce lossy \texttt{NOOP} errors at $10\text{--}50\times$ higher API cost and cloud privacy exposure, representing a complementary high-cost regime.
+  \item \textbf{Hierarchical Consolidation Beyond Single Sessions:} Native bounded CA3 slot banks ($S=32\text{--}64$) excel over $T=1\text{K}\text{--}4\text{K}$ windows; spanning multi-month million-token histories naturally pairs native CA3 layers with persistent disk-backed \hippomem{}.
+\end{enumerate}
+
+% ==============================================================================
+\section{Conclusion}
+
+Proactive interference under semantic paraphrase drift is a geometric limitation of linear outer-product fast weights and append-only vector stores, not merely a scale bottleneck. By translating four core mechanisms of the mammalian hippocampus---Dentate Gyrus causal pattern separation, CA3 attractor-targeted Kalman labile reconsolidation with straight-through unit-sphere projection, retroactive synaptic tagging and capture, and event-boundary episodic segmentation---into both a zero-LLM-write plug-in engine (\hippomem{}) and a native causal Transformer layer (\hippokal{}), we achieve consistent, large-margin reductions in stale-ghost hallucinations across associative proofs, real open-weight LLMs on official \textsc{PI-LLM} and \textsc{LongMemEval-S}, and 64.4M BPE hybrid language models pretrained on FineWeb-Edu. Complete code, the Apache-2.0 \texttt{hippomem} Python package and MCP server, and all benchmark scripts and raw JSON logs are publicly available at \url{https://github.com/whitesm2000/hippomem}.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

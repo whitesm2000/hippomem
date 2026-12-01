@@ -1,0 +1,642 @@
+{
+  "models": [
+    "Qwen/Qwen2.5-7B-Instruct",
+    "NousResearch/Meta-Llama-3.1-8B-Instruct"
+  ],
+  "judge": "Qwen/Qwen2.5-7B-Instruct",
+  "pi_llm": {
+    "Qwen/Qwen2.5-7B-Instruct": {
+      "Standard-PI-LLM": {
+        "Full-Context-LLM": {
+          "2": {
+            "acc": 100.0,
+            "ghost": 0.0,
+            "avg_chars": 1119,
+            "n": 50
+          },
+          "5": {
+            "acc": 94.0,
+            "ghost": 4.0,
+            "avg_chars": 2652,
+            "n": 50
+          },
+          "10": {
+            "acc": 94.0,
+            "ghost": 6.0,
+            "avg_chars": 5190,
+            "n": 50
+          },
+          "20": {
+            "acc": 98.0,
+            "ghost": 0.0,
+            "avg_chars": 10448,
+            "n": 50
+          },
+          "40": {
+            "acc": 86.0,
+            "ghost": 12.0,
+            "avg_chars": 20816,
+            "n": 50
+          }
+        },
+        "Flat-RAG+LLM": {
+          "2": {
+            "acc": 100.0,
+            "ghost": 0.0,
+            "avg_chars": 295,
+            "n": 50
+          },
+          "5": {
+            "acc": 44.0,
+            "ghost": 56.0,
+            "avg_chars": 296,
+            "n": 50
+          },
+          "10": {
+            "acc": 30.0,
+            "ghost": 70.0,
+            "avg_chars": 295,
+            "n": 50
+          },
+          "20": {
+            "acc": 14.0,
+            "ghost": 86.0,
+            "avg_chars": 297,
+            "n": 50
+          },
+          "40": {
+            "acc": 2.0,
+            "ghost": 98.0,
+            "avg_chars": 297,
+            "n": 50
+          }
+        },
+        "RAG+Recency+LLM": {
+          "2": {
+            "acc": 90.0,
+            "ghost": 8.0,
+            "avg_chars": 295,
+            "n": 50
+          },
+          "5": {
+            "acc": 72.0,
+            "ghost": 28.0,
+            "avg_chars": 297,
+            "n": 50
+          },
+          "10": {
+            "acc": 54.0,
+            "ghost": 44.0,
+            "avg_chars": 296,
+            "n": 50
+          },
+          "20": {
+            "acc": 52.0,
+            "ghost": 48.0,
+            "avg_chars": 300,
+            "n": 50
+          },
+          "40": {
+            "acc": 48.0,
+            "ghost": 52.0,
+            "avg_chars": 297,
+            "n": 50
+          }
+        },
+        "HippoMem-Kalman+LLM": {
+          "2": {
+            "acc": 98.0,
+            "ghost": 0.0,
+            "avg_chars": 772,
+            "n": 50
+          },
+          "5": {
+            "acc": 94.0,
+            "ghost": 4.0,
+            "avg_chars": 977,
+            "n": 50
+          },
+          "10": {
+            "acc": 92.0,
+            "ghost": 4.0,
+            "avg_chars": 975,
+            "n": 50
+          },
+          "20": {
+            "acc": 96.0,
+            "ghost": 2.0,
+            "avg_chars": 1020,
+            "n": 50
+          },
+          "40": {
+            "acc": 98.0,
+            "ghost": 2.0,
+            "avg_chars": 1007,
+            "n": 50
+          }
+        }
+      },
+      "Paraphrased-PI-LLM": {
+        "Full-Context-LLM": {
+          "2": {
+            "acc": 83.33,
+            "ghost": 16.67,
+            "avg_chars": 526,
+            "n": 12
+          },
+          "5": {
+            "acc": 100.0,
+            "ghost": 0.0,
+            "avg_chars": 1192,
+            "n": 12
+          },
+          "10": {
+            "acc": 66.67,
+            "ghost": 33.33,
+            "avg_chars": 2322,
+            "n": 12
+          },
+          "20": {
+            "acc": 66.67,
+            "ghost": 33.33,
+            "avg_chars": 4573,
+            "n": 12
+          },
+          "40": {
+            "acc": 66.67,
+            "ghost": 33.33,
+            "avg_chars": 9069,
+            "n": 12
+          }
+        },
+        "Flat-RAG+LLM": {
+          "2": {
+            "acc": 58.33,
+            "ghost": 41.67,
+            "avg_chars": 307,
+            "n": 12
+          },
+          "5": {
+            "acc": 33.33,
+            "ghost": 66.67,
+            "avg_chars": 311,
+            "n": 12
+          },
+          "10": {
+            "acc": 41.67,
+            "ghost": 58.33,
+            "avg_chars": 316,
+            "n": 12
+          },
+          "20": {
+            "acc": 16.67,
+            "ghost": 83.33,
+            "avg_chars": 318,
+            "n": 12
+          },
+          "40": {
+            "acc": 0.0,
+            "ghost": 100.0,
+            "avg_chars": 318,
+            "n": 12
+          }
+        },
+        "RAG+Recency+LLM": {
+          "2": {
+            "acc": 50.0,
+            "ghost": 50.0,
+            "avg_chars": 309,
+            "n": 12
+          },
+          "5": {
+            "acc": 50.0,
+            "ghost": 50.0,
+            "avg_chars": 311,
+            "n": 12
+          },
+          "10": {
+            "acc": 33.33,
+            "ghost": 66.67,
+            "avg_chars": 313,
+            "n": 12
+          },
+          "20": {
+            "acc": 58.33,
+            "ghost": 41.67,
+            "avg_chars": 322,
+            "n": 12
+          },
+          "40": {
+            "acc": 16.67,
+            "ghost": 83.33,
+            "avg_chars": 319,
+            "n": 12
+          }
+        },
+        "HippoMem-Kalman+LLM": {
+          "2": {
+            "acc": 91.67,
+            "ghost": 8.33,
+            "avg_chars": 771,
+            "n": 12
+          },
+          "5": {
+            "acc": 91.67,
+            "ghost": 0.0,
+            "avg_chars": 619,
+            "n": 12
+          },
+          "10": {
+            "acc": 100.0,
+            "ghost": 0.0,
+            "avg_chars": 945,
+            "n": 12
+          },
+          "20": {
+            "acc": 91.67,
+            "ghost": 8.33,
+            "avg_chars": 1086,
+            "n": 12
+          },
+          "40": {
+            "acc": 75.0,
+            "ghost": 16.67,
+            "avg_chars": 878,
+            "n": 12
+          }
+        }
+      }
+    },
+    "NousResearch/Meta-Llama-3.1-8B-Instruct": {
+      "Standard-PI-LLM": {
+        "Full-Context-LLM": {
+          "2": {
+            "acc": 100.0,
+            "ghost": 0.0,
+            "avg_chars": 1119,
+            "n": 50
+          },
+          "5": {
+            "acc": 86.0,
+            "ghost": 14.0,
+            "avg_chars": 2652,
+            "n": 50
+          },
+          "10": {
+            "acc": 82.0,
+            "ghost": 18.0,
+            "avg_chars": 5190,
+            "n": 50
+          },
+          "20": {
+            "acc": 90.0,
+            "ghost": 10.0,
+            "avg_chars": 10448,
+            "n": 50
+          },
+          "40": {
+            "acc": 70.0,
+            "ghost": 8.0,
+            "avg_chars": 20816,
+            "n": 50
+          }
+        },
+        "Flat-RAG+LLM": {
+          "2": {
+            "acc": 96.0,
+            "ghost": 0.0,
+            "avg_chars": 295,
+            "n": 50
+          },
+          "5": {
+            "acc": 48.0,
+            "ghost": 52.0,
+            "avg_chars": 296,
+            "n": 50
+          },
+          "10": {
+            "acc": 30.0,
+            "ghost": 70.0,
+            "avg_chars": 295,
+            "n": 50
+          },
+          "20": {
+            "acc": 14.0,
+            "ghost": 86.0,
+            "avg_chars": 297,
+            "n": 50
+          },
+          "40": {
+            "acc": 2.0,
+            "ghost": 98.0,
+            "avg_chars": 297,
+            "n": 50
+          }
+        },
+        "RAG+Recency+LLM": {
+          "2": {
+            "acc": 92.0,
+            "ghost": 4.0,
+            "avg_chars": 295,
+            "n": 50
+          },
+          "5": {
+            "acc": 82.0,
+            "ghost": 16.0,
+            "avg_chars": 297,
+            "n": 50
+          },
+          "10": {
+            "acc": 68.0,
+            "ghost": 32.0,
+            "avg_chars": 296,
+            "n": 50
+          },
+          "20": {
+            "acc": 66.0,
+            "ghost": 32.0,
+            "avg_chars": 300,
+            "n": 50
+          },
+          "40": {
+            "acc": 52.0,
+            "ghost": 48.0,
+            "avg_chars": 297,
+            "n": 50
+          }
+        },
+        "HippoMem-Kalman+LLM": {
+          "2": {
+            "acc": 96.0,
+            "ghost": 2.0,
+            "avg_chars": 772,
+            "n": 50
+          },
+          "5": {
+            "acc": 92.0,
+            "ghost": 8.0,
+            "avg_chars": 977,
+            "n": 50
+          },
+          "10": {
+            "acc": 98.0,
+            "ghost": 2.0,
+            "avg_chars": 975,
+            "n": 50
+          },
+          "20": {
+            "acc": 98.0,
+            "ghost": 2.0,
+            "avg_chars": 1020,
+            "n": 50
+          },
+          "40": {
+            "acc": 100.0,
+            "ghost": 0.0,
+            "avg_chars": 1007,
+            "n": 50
+          }
+        }
+      },
+      "Paraphrased-PI-LLM": {
+        "Full-Context-LLM": {
+          "2": {
+            "acc": 33.33,
+            "ghost": 66.67,
+            "avg_chars": 526,
+            "n": 12
+          },
+          "5": {
+            "acc": 100.0,
+            "ghost": 0.0,
+            "avg_chars": 1192,
+            "n": 12
+          },
+          "10": {
+            "acc": 16.67,
+            "ghost": 83.33,
+            "avg_chars": 2322,
+            "n": 12
+          },
+          "20": {
+            "acc": 33.33,
+            "ghost": 66.67,
+            "avg_chars": 4573,
+            "n": 12
+          },
+          "40": {
+            "acc": 33.33,
+            "ghost": 58.33,
+            "avg_chars": 9069,
+            "n": 12
+          }
+        },
+        "Flat-RAG+LLM": {
+          "2": {
+            "acc": 50.0,
+            "ghost": 50.0,
+            "avg_chars": 307,
+            "n": 12
+          },
+          "5": {
+            "acc": 50.0,
+            "ghost": 50.0,
+            "avg_chars": 311,
+            "n": 12
+          },
+          "10": {
+            "acc": 41.67,
+            "ghost": 58.33,
+            "avg_chars": 316,
+            "n": 12
+          },
+          "20": {
+            "acc": 16.67,
+            "ghost": 83.33,
+            "avg_chars": 318,
+            "n": 12
+          },
+          "40": {
+            "acc": 0.0,
+            "ghost": 100.0,
+            "avg_chars": 318,
+            "n": 12
+          }
+        },
+        "RAG+Recency+LLM": {
+          "2": {
+            "acc": 33.33,
+            "ghost": 66.67,
+            "avg_chars": 309,
+            "n": 12
+          },
+          "5": {
+            "acc": 83.33,
+            "ghost": 8.33,
+            "avg_chars": 311,
+            "n": 12
+          },
+          "10": {
+            "acc": 50.0,
+            "ghost": 50.0,
+            "avg_chars": 313,
+            "n": 12
+          },
+          "20": {
+            "acc": 66.67,
+            "ghost": 33.33,
+            "avg_chars": 322,
+            "n": 12
+          },
+          "40": {
+            "acc": 33.33,
+            "ghost": 66.67,
+            "avg_chars": 319,
+            "n": 12
+          }
+        },
+        "HippoMem-Kalman+LLM": {
+          "2": {
+            "acc": 91.67,
+            "ghost": 8.33,
+            "avg_chars": 771,
+            "n": 12
+          },
+          "5": {
+            "acc": 91.67,
+            "ghost": 0.0,
+            "avg_chars": 619,
+            "n": 12
+          },
+          "10": {
+            "acc": 100.0,
+            "ghost": 0.0,
+            "avg_chars": 945,
+            "n": 12
+          },
+          "20": {
+            "acc": 91.67,
+            "ghost": 8.33,
+            "avg_chars": 1086,
+            "n": 12
+          },
+          "40": {
+            "acc": 83.33,
+            "ghost": 8.33,
+            "avg_chars": 878,
+            "n": 12
+          }
+        }
+      }
+    }
+  },
+  "longmemeval_all500": {
+    "Qwen/Qwen2.5-7B-Instruct": {
+      "Flat-RAG": {
+        "overall_all500": 45.4,
+        "non_abs_470": 43.83,
+        "single-session-user": 81.25,
+        "abstention_30": 70.0,
+        "multi-session": 22.31,
+        "single-session-preference": 26.67,
+        "temporal-reasoning": 34.65,
+        "knowledge-update": 63.89,
+        "single-session-assistant": 51.79,
+        "avg_prompt_chars": 3931
+      },
+      "RAG+Recency": {
+        "overall_all500": 46.4,
+        "non_abs_470": 44.26,
+        "single-session-user": 81.25,
+        "abstention_30": 80.0,
+        "multi-session": 23.97,
+        "single-session-preference": 26.67,
+        "temporal-reasoning": 33.07,
+        "knowledge-update": 61.11,
+        "single-session-assistant": 58.93,
+        "avg_prompt_chars": 3922
+      },
+      "Hybrid-RRF": {
+        "overall_all500": 49.4,
+        "non_abs_470": 48.3,
+        "single-session-user": 93.75,
+        "abstention_30": 66.67,
+        "multi-session": 28.1,
+        "single-session-preference": 23.33,
+        "temporal-reasoning": 37.8,
+        "knowledge-update": 69.44,
+        "single-session-assistant": 50.0,
+        "avg_prompt_chars": 3981
+      },
+      "HippoMem-Hybrid": {
+        "overall_all500": 51.4,
+        "non_abs_470": 49.79,
+        "single-session-user": 90.62,
+        "abstention_30": 76.67,
+        "multi-session": 31.4,
+        "single-session-preference": 23.33,
+        "temporal-reasoning": 40.94,
+        "knowledge-update": 70.83,
+        "single-session-assistant": 50.0,
+        "avg_prompt_chars": 5290
+      }
+    },
+    "NousResearch/Meta-Llama-3.1-8B-Instruct": {
+      "Flat-RAG": {
+        "overall_all500": 48.6,
+        "non_abs_470": 46.81,
+        "single-session-user": 81.25,
+        "abstention_30": 76.67,
+        "multi-session": 28.93,
+        "single-session-preference": 20.0,
+        "temporal-reasoning": 37.8,
+        "knowledge-update": 65.28,
+        "single-session-assistant": 57.14,
+        "avg_prompt_chars": 3931
+      },
+      "RAG+Recency": {
+        "overall_all500": 47.2,
+        "non_abs_470": 45.74,
+        "single-session-user": 79.69,
+        "abstention_30": 70.0,
+        "multi-session": 22.31,
+        "single-session-preference": 30.0,
+        "temporal-reasoning": 35.43,
+        "knowledge-update": 72.22,
+        "single-session-assistant": 55.36,
+        "avg_prompt_chars": 3922
+      },
+      "Hybrid-RRF": {
+        "overall_all500": 53.0,
+        "non_abs_470": 51.91,
+        "single-session-user": 95.31,
+        "abstention_30": 70.0,
+        "multi-session": 29.75,
+        "single-session-preference": 30.0,
+        "temporal-reasoning": 46.46,
+        "knowledge-update": 70.83,
+        "single-session-assistant": 50.0,
+        "avg_prompt_chars": 3981
+      },
+      "HippoMem-Hybrid": {
+        "overall_all500": 54.2,
+        "non_abs_470": 52.98,
+        "single-session-user": 90.62,
+        "abstention_30": 73.33,
+        "multi-session": 34.71,
+        "single-session-preference": 33.33,
+        "temporal-reasoning": 42.52,
+        "knowledge-update": 77.78,
+        "single-session-assistant": 51.79,
+        "avg_prompt_chars": 5290
+      }
+    }
+  },
+  "timing_s": {
+    "inference": {
+      "Qwen/Qwen2.5-7B-Instruct": 178.7,
+      "NousResearch/Meta-Llama-3.1-8B-Instruct": 234.9
+    },
+    "judge": 140.8
+  }
+}

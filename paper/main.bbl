@@ -1,0 +1,106 @@
+\begin{thebibliography}{15}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Behrouz et~al.(2025)Behrouz, Zhong, and Mirrokni]{Behrouz2025Titans}
+Ali Behrouz, Peilin Zhong, and Vahab Mirrokni.
+\newblock Titans: Learning to memorize at test time.
+\newblock \emph{arXiv preprint arXiv:2501.00663}, 2025.
+
+\bibitem[Chhikara et~al.(2025)Chhikara, Khant, Aryan, Singh, and
+  Yadav]{Chhikara2025Mem0}
+Prateek Chhikara, Dev Khant, Saket Aryan, Taranjeet Singh, and Deshraj Yadav.
+\newblock {Mem0}: Building production-ready {AI} agents with scalable long-term
+  memory.
+\newblock \emph{arXiv preprint arXiv:2504.19413}, 2025.
+
+\bibitem[Ethayarajh(2019)]{Ethayarajh2019Anisotropy}
+Kawin Ethayarajh.
+\newblock How contextual are contextualized word representations? comparing the
+  geometry of {BERT}, {ELMo}, and {GPT-2} embeddings.
+\newblock In \emph{Conference on Empirical Methods in Natural Language
+  Processing (EMNLP)}, pages 55--65, 2019.
+
+\bibitem[Frey and Morris(1997)]{Frey1997STC}
+Uwe Frey and Richard G.~M. Morris.
+\newblock Synaptic tagging and long-term potentiation.
+\newblock \emph{Nature}, 385\penalty0 (6616):\penalty0 533--536, 1997.
+
+\bibitem[Marr(1971)]{Marr1971Archicortex}
+David Marr.
+\newblock Simple memory: a theory for archicortex.
+\newblock \emph{Philosophical Transactions of the Royal Society of London. B,
+  Biological Sciences}, 262\penalty0 (841):\penalty0 23--81, 1971.
+
+\bibitem[Nader et~al.(2000)Nader, Schafe, and LeDoux]{Nader2000Reconsolidation}
+Karim Nader, Glenn~E. Schafe, and Joseph~E. LeDoux.
+\newblock Fear memories require protein synthesis in the amygdala for
+  reconsolidation after retrieval.
+\newblock \emph{Nature}, 406\penalty0 (6797):\penalty0 722--726, 2000.
+
+\bibitem[Packer et~al.(2023)Packer, Wooders, Lin, Fang, Patil, Stoica, and
+  Gonzalez]{Packer2023MemGPT}
+Charles Packer, Sarah Wooders, Kevin Lin, Vivian Fang, Shishir~G. Patil, Ion
+  Stoica, and Joseph~E. Gonzalez.
+\newblock {MemGPT}: Towards {LLMs} as operating systems.
+\newblock \emph{arXiv preprint arXiv:2310.08560}, 2023.
+
+\bibitem[Penedo et~al.(2024)Penedo, Kydl{\'\i}{\v{c}}ek, Allal, Lozhkov,
+  Mitchell, Raffel, Werra, and Wolf]{Penedo2024FineWeb}
+Guilherme Penedo, Hynek Kydl{\'\i}{\v{c}}ek, Loubna~Ben Allal, Anton Lozhkov,
+  Margaret Mitchell, Colin Raffel, Leandro~Von Werra, and Thomas Wolf.
+\newblock The {FineWeb} datasets: Decanting the web for the finest text data at
+  scale.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)
+  Datasets and Benchmarks Track}, 2024.
+
+\bibitem[Rasmussen et~al.(2025)Rasmussen, Paliychuk, Beauvais, Ryan, and
+  Chalef]{Rasmussen2025Zep}
+Preston Rasmussen, Pavlo Paliychuk, Travis Beauvais, Jack Ryan, and Daniel
+  Chalef.
+\newblock Zep: A temporal knowledge graph architecture for agent memory.
+\newblock \emph{arXiv preprint arXiv:2501.13956}, 2025.
+
+\bibitem[Schlag et~al.(2021)Schlag, Irie, and
+  Schmidhuber]{Schlag2021FastWeights}
+Imanol Schlag, Kazuki Irie, and J{\"u}rgen Schmidhuber.
+\newblock Linear transformers are secretly fast weight programmers.
+\newblock \emph{International Conference on Machine Learning (ICML)}, 2021.
+
+\bibitem[Wang and Sun(2025)]{Wang2025PILLM}
+Chupei Wang and Jiaqiu~Vince Sun.
+\newblock Unable to forget: Proactive interference reveals working memory
+  limits in {LLMs} beyond context length.
+\newblock \emph{arXiv preprint arXiv:2506.08184}, 2025.
+
+\bibitem[Wu et~al.(2025)Wu, Wang, Yu, Zhang, Chang, and Yu]{Wu2025LongMemEval}
+Di~Wu, Hongwei Wang, Wenhao Yu, Yuwei Zhang, Kai-Wei Chang, and Dong Yu.
+\newblock {LongMemEval}: Benchmarking chat assistants on long-term interactive
+  memory.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2025.
+
+\bibitem[Yang et~al.(2025)Yang, Kautz, and Hatamizadeh]{Yang2025GatedDeltaNet}
+Songlin Yang, Jan Kautz, and Ali Hatamizadeh.
+\newblock Gated delta networks: Improving {Mamba2} with delta rule.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2025.
+
+\bibitem[Yassa and Stark(2011)]{Yassa2011PatternSeparation}
+Michael~A. Yassa and Craig E.~L. Stark.
+\newblock Pattern separation in the hippocampus.
+\newblock \emph{Trends in Neurosciences}, 34\penalty0 (10):\penalty0 515--525,
+  2011.
+
+\bibitem[Zacks et~al.(2007)Zacks, Speer, Swallow, Braver, and
+  Reynolds]{Zacks2007EventSegmentation}
+Jeffrey~M. Zacks, Nicole~K. Speer, Khena~M. Swallow, Todd~S. Braver, and
+  Jeremy~R. Reynolds.
+\newblock Event perception: A mind-brain perspective.
+\newblock \emph{Psychological Bulletin}, 133\penalty0 (2):\penalty0 273--293,
+  2007.
+
+\end{thebibliography}
